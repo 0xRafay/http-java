@@ -3,6 +3,7 @@ import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.PrintWriter;
 import java.net.*;
+import java.util.Date;
 
 public class HttpServer {
     void main(String[] args) throws IOException {
@@ -67,11 +68,13 @@ public class HttpServer {
         while ((header = reader.readLine()) != null && !header.isEmpty()) {
             System.out.println("Header: " + header);
         }
+        Date today =  new Date();
         writer.println("HTTP/1.1 200 OK");
         writer.println("Content-Type: text/html");
-        writer.println("Content-Length: 20");
+        writer.println("Content-Length: 80");
         writer.println();
-        writer.println("<h1>Hello, World! :3");
+        writer.println("<h1>Hello, World! :3</h1>");
+        writer.println("<h1>Todays date: </h1>" + today);
 
         clientSocket.close();
     }
