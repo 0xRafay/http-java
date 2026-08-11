@@ -70,6 +70,7 @@ public class HttpServer {
             System.out.println("Header: " + header);
         }
         Date today = new Date();
+        // TODO: Write a better implementation, so i can write big big html file :)
         String body = "<h1>Hello, World! :3</h1>" + "<h1>Todays date: </h1>" + today;
 
         writer.println("HTTP/1.1 200 OK");
