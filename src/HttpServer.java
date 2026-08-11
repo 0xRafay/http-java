@@ -68,13 +68,15 @@ public class HttpServer {
         while ((header = reader.readLine()) != null && !header.isEmpty()) {
             System.out.println("Header: " + header);
         }
-        Date today =  new Date();
+        Date today = new Date();
+        String body = "<h1>Hello, World! :3</h1>" + "<h1>Todays date: </h1>" + today;
+
         writer.println("HTTP/1.1 200 OK");
         writer.println("Content-Type: text/html");
-        writer.println("Content-Length: 80");
+        // this actually affects the browsers behavior
+        writer.println("Content-Length: " + body.getBytes().length);
         writer.println();
-        writer.println("<h1>Hello, World! :3</h1>");
-        writer.println("<h1>Todays date: </h1>" + today);
+        writer.println(body);
 
         clientSocket.close();
     }
