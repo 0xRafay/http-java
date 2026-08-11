@@ -1,7 +1,10 @@
 import java.io.BufferedReader;
 import java.io.IOException;
+import java.io.InputStream;
 import java.io.InputStreamReader;
+import java.io.OutputStream;
 import java.io.PrintWriter;
+import java.io.PushbackInputStream;
 import java.net.*;
 import java.util.Date;
 
@@ -9,7 +12,7 @@ public class HttpServer {
     void main(String[] args) throws IOException {
         int port_num = 8000;
         ServerSocket port = new ServerSocket();
-        port.bind(new InetSocketAddress("127.0.0.1", 8000));
+        port.bind(new InetSocketAddress("192.168.1.12", 8000));
         System.out.println("Listening on port: " + port_num);
 
         while (true) {
@@ -31,6 +34,18 @@ public class HttpServer {
      * as an argument. and is wary of any errors that come its way, with the IOException
      */
     void handleRequests(Socket clientSocket) throws IOException {
+
+        clientSocket.setSoTimeout(5000);
+
+        InputStream rawInput = clientSocket.getInputStream();
+        PushbackInputStream pushBackStream = new PushbackInputStream(rawInput, 1);
+
+        int first_byte = pushBackStream.read();
+        if (first_byte == 0x16) {
+            System.out.println("Https connection Detected!");
+            handleHttps(clientSocket);
+            return;
+        }
         /* Initializations */
 
         /* we need to get streams of bytes from the user.
@@ -80,6 +95,19 @@ public class HttpServer {
         writer.println();
         writer.println(body);
 
+        clientSocket.close();
+    }
+
+    void handleHttps(Socket clientSocket) throws IOException {
+        String redirect =
+                "HTTP/1.1 302 Found\r\n"
+                        + "Location: http://192.168.1.12:8000/\r\n"
+                        + "Connection: close\r\n"
+                        + "Content-Length: 0\r\n"
+                        + "\r\n";
+        OutputStream out = clientSocket.getOutputStream();
+        out.write(redirect.getBytes());
+        out.flush();
         clientSocket.close();
     }
 }
