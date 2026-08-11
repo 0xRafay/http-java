@@ -65,7 +65,7 @@ public class HttpServer {
 
         String header;
         // this is looping headers after the request line
-        // we are not actually anything with the header rn *shrug*
+        // we are not actually doing anything with the header rn *shrug*
         while ((header = reader.readLine()) != null && !header.isEmpty()) {
             System.out.println("Header: " + header);
         }
