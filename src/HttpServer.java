@@ -42,8 +42,8 @@ public class HttpServer {
 
         int first_byte = pushBackStream.read();
         if (first_byte == 0x16) {
-            System.out.println("Https connection Detected!");
-            handleHttps(clientSocket);
+            System.out.println("Rejecting Https Connection!");
+            clientSocket.close();
             return;
         }
         /* Initializations */
@@ -95,19 +95,6 @@ public class HttpServer {
         writer.println();
         writer.println(body);
 
-        clientSocket.close();
-    }
-
-    void handleHttps(Socket clientSocket) throws IOException {
-        String redirect =
-                "HTTP/1.1 302 Found\r\n"
-                        + "Location: http://192.168.1.12:8000/\r\n"
-                        + "Connection: close\r\n"
-                        + "Content-Length: 0\r\n"
-                        + "\r\n";
-        OutputStream out = clientSocket.getOutputStream();
-        out.write(redirect.getBytes());
-        out.flush();
         clientSocket.close();
     }
 }
