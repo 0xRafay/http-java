@@ -8,7 +8,8 @@ import java.util.Date;
 public class HttpServer {
     void main(String[] args) throws IOException {
         int port_num = 8000;
-        ServerSocket port = new ServerSocket(port_num);
+        ServerSocket port = new ServerSocket();
+        port.bind(new InetSocketAddress("127.0.0.1", 8000));
         System.out.println("Listening on port: " + port_num);
 
         while (true) {
