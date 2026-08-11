@@ -2,9 +2,7 @@ import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
-import java.io.OutputStream;
 import java.io.PrintWriter;
-import java.io.PushbackInputStream;
 import java.net.*;
 import java.util.Date;
 
@@ -25,6 +23,11 @@ public class HttpServer {
             /*
              * this is where the other magic happens
              */
+            if (isHttps(clientSocket)) {
+                System.out.println("Rejecting Https Connection!");
+                clientSocket.close();
+                continue;
+            }
             handleRequests(clientSocket);
         }
     }
@@ -35,17 +38,6 @@ public class HttpServer {
      */
     void handleRequests(Socket clientSocket) throws IOException {
 
-        clientSocket.setSoTimeout(5000);
-
-        InputStream rawInput = clientSocket.getInputStream();
-        PushbackInputStream pushBackStream = new PushbackInputStream(rawInput, 1);
-
-        int first_byte = pushBackStream.read();
-        if (first_byte == 0x16) {
-            System.out.println("Rejecting Https Connection!");
-            clientSocket.close();
-            return;
-        }
         /* Initializations */
 
         /* we need to get streams of bytes from the user.
@@ -96,5 +88,18 @@ public class HttpServer {
         writer.println(body);
 
         clientSocket.close();
+    }
+
+    Boolean isHttps(Socket clientSocket) {
+        try {
+            clientSocket.setSoTimeout(5000);
+
+            InputStream rawInput = clientSocket.getInputStream();
+            int first_byte = rawInput.read();
+
+            return first_byte == 0x16;
+        } catch (IOException e) {
+            return false;
+        }
     }
 }
