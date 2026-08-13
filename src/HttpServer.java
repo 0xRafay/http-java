@@ -4,11 +4,12 @@ import java.util.Date;
 
 public class HttpServer {
     void main(String[] args) throws IOException {
+        
         final int port_num = 8000;
         final String ip_address = "192.168.1.12";
 
         ServerSocket port = new ServerSocket();
-        port.bind(new InetSocketAddress(ip_address, 8000));
+        port.bind(new InetSocketAddress(ip_address, port_num));
 
         System.out.println("Listening on port: " + port_num);
 
