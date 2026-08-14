@@ -1,6 +1,14 @@
 import java.io.*;
 import java.net.*;
+import java.nio.file.Files;
 import java.util.Date;
+
+/*
+ * An Http Server, it waits for incoming requests from a browser,
+ * and accepts any connection that comes its way.
+ * with the exception being an https request.
+ * It can only handle one user at a time
+ */
 
 public class HttpServer {
     void main(String[] args) throws IOException {
@@ -9,25 +17,22 @@ public class HttpServer {
         final String ip_address = "192.168.1.12";
 
         ServerSocket port = new ServerSocket();
-        port.bind(new InetSocketAddress(ip_address, port_num));
 
+        port.bind(new InetSocketAddress(ip_address, port_num));
         System.out.println("Listening on port: " + port_num);
 
         while (true) {
-            /* it doesnt not handle it in any way.
-             * It doesnt reject the request, but it also doesnt accept it
-             */
             Socket clientSocket = port.accept();
             System.out.println("New Connection from: " + clientSocket.getInetAddress());
 
-            /*
-             * this is where the other magic happens
-             */
             if (isHttps(clientSocket)) {
                 System.out.println("Rejecting Https Connection!");
                 clientSocket.close();
                 continue;
             }
+            /*
+             * this is where the other magic happens
+             */
             handleRequests(clientSocket);
         }
     }
@@ -75,19 +80,23 @@ public class HttpServer {
         // we are not actually doing anything with the header rn *shrug*
         while ((header = reader.readLine()) != null && !header.isEmpty()) {
             System.out.println("Header: " + header);
+            // switch cases possibly..
         }
         Date today = new Date();
         // TODO: Write a better implementation, so i can write big big html file :)
-        String body = "<h1>Hello, World! :3</h1>" + "<h1>Todays date: </h1>" + today;
+        // String body = "<h1>Hello, World! :3</h1>" + "<h1>Todays date: </h1>" + today;
+        File file = new File("web/index.html");
+
+        byte[] content = Files.readAllBytes(file.toPath());
 
         writer.println("HTTP/1.1 200 OK");
         writer.println("Content-Type: text/html");
-        // this actually affects the browsers behavior
-        writer.println("Content-Length: " + body.getBytes().length);
+        writer.println("Content-Length: " + content.length);
         writer.println();
-        writer.println(body);
+        clientSocket.getOutputStream().write(content);
 
         clientSocket.close();
+        
     }
 
     Boolean isHttps(Socket clientSocket) {
