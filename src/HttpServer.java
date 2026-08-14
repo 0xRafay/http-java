@@ -61,7 +61,7 @@ public class HttpServer {
             if (path.equals("/")) {
                 path = "/index.html";
             }
-            Path filePath = Paths.get("web", path.substring(1));
+            Path filePath = Paths.get("src/web", path.substring(1));
 
             String header;
             while ((header = reader.readLine()) != null && !header.isEmpty()) {
