@@ -21,6 +21,7 @@ public class HttpServer {
         port.bind(new InetSocketAddress(ip_address, port_num));
         System.out.println("Listening on port: " + port_num);
 
+        //noinspection InfiniteLoopStatement
         while (true) {
             Socket clientSocket = port.accept();
             System.out.println("New Connection from: " + clientSocket.getInetAddress());
