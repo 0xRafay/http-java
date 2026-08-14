@@ -60,14 +60,14 @@ public class HttpServer {
         if (path.equals("/")) {
             path = "/index.html";
         }
-        Path filPath = Paths.get("web", path.substring(1));
+        Path filePath = Paths.get("web", path.substring(1));
 
         String header;
         while ((header = reader.readLine()) != null && !header.isEmpty()) {
             System.out.println("Header: " + header);
             // switch cases possibly..
         }
-        byte[] content = Files.readAllBytes(filPath);
+        byte[] content = Files.readAllBytes(filePath);
 
         writer.println("HTTP/1.1 200 OK");
         writer.println("Content-Type: text/html");
