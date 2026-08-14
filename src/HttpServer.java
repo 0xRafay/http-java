@@ -68,9 +68,10 @@ public class HttpServer {
             // switch cases possibly..
         }
         byte[] content = Files.readAllBytes(filePath);
+        String mimeType = Files.probeContentType(filePath);
 
         writer.println("HTTP/1.1 200 OK");
-        writer.println("Content-Type: text/html");
+        writer.println("Content-Type: " + mimeType);
         writer.println("Content-Length: " + content.length);
         writer.println();
         writer.flush(); /* why use flush?
