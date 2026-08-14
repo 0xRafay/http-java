@@ -10,7 +10,6 @@ import java.nio.file.Paths;
  * with the exception being an https request.
  * It can only handle one user at a time
  */
-
 public class HttpServer {
     void main(String[] args) throws IOException {
 
@@ -73,10 +72,15 @@ public class HttpServer {
         writer.println("Content-Type: text/html");
         writer.println("Content-Length: " + content.length);
         writer.println();
-        writer.flush();
+        writer.flush(); /* why use flush?
+                         * Currently all the data inside println is sitting inside a buffer on the server
+                         * it hasnt been sent yet, so instead of us directly writing to the user,
+                         * we first make a buffer and then send all the data in one go.
+                         * and that is done throught the .flush()
+                         */
 
         out.write(content);
-        out.flush();
+        out.flush(); // doesnt do much as of now
 
         clientSocket.close();
     }
