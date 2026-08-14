@@ -1,7 +1,8 @@
 import java.io.*;
 import java.net.*;
 import java.nio.file.Files;
-import java.util.Date;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 
 /*
  * An Http Server, it waits for incoming requests from a browser,
@@ -12,7 +13,7 @@ import java.util.Date;
 
 public class HttpServer {
     void main(String[] args) throws IOException {
-        
+
         final int port_num = 8000;
         final String ip_address = "192.168.1.12";
 
@@ -25,7 +26,9 @@ public class HttpServer {
             Socket clientSocket = port.accept();
             System.out.println("New Connection from: " + clientSocket.getInetAddress());
 
-            if (isHttps(clientSocket)) {
+            PushbackInputStream rawInput = new PushbackInputStream(clientSocket.getInputStream());
+
+            if (isHttps(rawInput)) {
                 System.out.println("Rejecting Https Connection!");
                 clientSocket.close();
                 continue;
@@ -65,6 +68,8 @@ public class HttpServer {
          */
         PrintWriter writer = new PrintWriter(clientSocket.getOutputStream(), true);
 
+        OutputStream out = clientSocket.getOutputStream();
+
         /* readLine */
         /* a helper function to read data coming from the browser,
          * you could say, when the browser makes a request.
@@ -75,6 +80,19 @@ public class HttpServer {
         String request_line = reader.readLine();
         System.out.println("Request: " + request_line);
 
+        String[] parts = request_line.split(" ");
+        String path = parts[1];
+
+        if (path.equals("/favicon.ico")) {
+            System.out.println("Ignoring favicon request");
+            clientSocket.close();
+            return;
+        }
+        if (path.equals("/")) {
+            path = "/index.html";
+        }
+        Path filPath = Paths.get("web", path.substring(1));
+
         String header;
         // this is looping headers after the request line
         // we are not actually doing anything with the header rn *shrug*
@@ -82,29 +100,28 @@ public class HttpServer {
             System.out.println("Header: " + header);
             // switch cases possibly..
         }
-        Date today = new Date();
-        // TODO: Write a better implementation, so i can write big big html file :)
-        // String body = "<h1>Hello, World! :3</h1>" + "<h1>Todays date: </h1>" + today;
-        File file = new File("web/index.html");
-
-        byte[] content = Files.readAllBytes(file.toPath());
+        byte[] content = Files.readAllBytes(filPath);
 
         writer.println("HTTP/1.1 200 OK");
         writer.println("Content-Type: text/html");
         writer.println("Content-Length: " + content.length);
         writer.println();
-        clientSocket.getOutputStream().write(content);
+        writer.flush();
+
+        out.write(content);
+        out.flush();
 
         clientSocket.close();
-        
     }
 
-    Boolean isHttps(Socket clientSocket) {
+    Boolean isHttps(PushbackInputStream rawInput) {
         try {
-            clientSocket.setSoTimeout(5000);
-
-            InputStream rawInput = clientSocket.getInputStream();
             int first_byte = rawInput.read();
+
+            if (first_byte == -1) {
+                return false;
+            }
+            rawInput.unread(first_byte);
 
             return first_byte == 0x16;
         } catch (IOException e) {
