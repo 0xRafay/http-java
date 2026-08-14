@@ -33,50 +33,19 @@ public class HttpServer {
                 clientSocket.close();
                 continue;
             }
-            /*
-             * this is where the other magic happens
-             */
             handleRequests(clientSocket);
         }
     }
 
-    /* So, a handle request func...
-     * It takes the Socket(the thing that the user browser is connected to)
-     * as an argument. and is wary of any errors that come its way, with the IOException
-     */
     void handleRequests(Socket clientSocket) throws IOException {
 
-        /* Initializations */
-
-        /* we need to get streams of bytes from the user.
-         * one way or another, it doesnt stop there,
-         * we also have to convert those bytes to a character representation
-         * like, in raw bytes a basic hello text would look like: 72 101 108 108 111
-         */
-        /* fyi: 'bytes' are what we get back from getInputStream,
-         * but in reality, data is transmitted in binary format.
-         * its just that this function converts it to a more.. sophisticated format
-         *
-         * and then we convert it to.. a bit more.. sophisticated format
-         */
         BufferedReader reader =
                 new BufferedReader(new InputStreamReader(clientSocket.getInputStream()));
 
-        /* ok, so we also need to send some information back to the user
-         * once they do get accepted, that is..
-         * again, it does the same thing as above, but in reverse..
-         */
         PrintWriter writer = new PrintWriter(clientSocket.getOutputStream(), true);
 
         OutputStream out = clientSocket.getOutputStream();
 
-        /* readLine */
-        /* a helper function to read data coming from the browser,
-         * you could say, when the browser makes a request.
-         * it sends some data + headers, we are currenctly parsing those headers
-         */
-        // also the fact that im not parsing the optional body(data)
-        // that might come from the browser
         String request_line = reader.readLine();
         System.out.println("Request: " + request_line);
 
@@ -94,8 +63,6 @@ public class HttpServer {
         Path filPath = Paths.get("web", path.substring(1));
 
         String header;
-        // this is looping headers after the request line
-        // we are not actually doing anything with the header rn *shrug*
         while ((header = reader.readLine()) != null && !header.isEmpty()) {
             System.out.println("Header: " + header);
             // switch cases possibly..
