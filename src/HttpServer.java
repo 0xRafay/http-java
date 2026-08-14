@@ -31,15 +31,16 @@ public class HttpServer {
                 System.out.println("Rejecting Https Connection!");
                 clientSocket.close();
                 continue;
+            } else {
+                handleRequests(clientSocket, rawInput);
             }
-            handleRequests(clientSocket);
         }
     }
 
-    void handleRequests(Socket clientSocket) throws IOException {
+    void handleRequests(Socket clientSocket, PushbackInputStream rawInput) throws IOException {
 
         BufferedReader reader =
-                new BufferedReader(new InputStreamReader(clientSocket.getInputStream()));
+                new BufferedReader(new InputStreamReader(rawInput));
 
         PrintWriter writer = new PrintWriter(clientSocket.getOutputStream(), true);
 
