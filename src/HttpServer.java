@@ -39,8 +39,7 @@ public class HttpServer {
 
     void handleRequests(Socket clientSocket, PushbackInputStream rawInput) throws IOException {
 
-        BufferedReader reader =
-                new BufferedReader(new InputStreamReader(rawInput));
+        BufferedReader reader = new BufferedReader(new InputStreamReader(rawInput));
 
         PrintWriter writer = new PrintWriter(clientSocket.getOutputStream(), true);
 
@@ -49,42 +48,55 @@ public class HttpServer {
         String request_line = reader.readLine();
         System.out.println("Request: " + request_line);
 
-        String[] parts = request_line.split(" ");
-        String path = parts[1];
+        try {
+            String[] parts = request_line.split(" ");
+            String path = parts[1];
 
-        if (path.equals("/favicon.ico")) {
-            System.out.println("Ignoring favicon request");
-            clientSocket.close();
-            return;
-        }
-        if (path.equals("/")) {
-            path = "/index.html";
-        }
-        Path filePath = Paths.get("web", path.substring(1));
+            if (path.equals("/favicon.ico")) {
+                System.out.println("Ignoring favicon request");
+                clientSocket.close();
+                return;
+            }
+            if (path.equals("/")) {
+                path = "/index.html";
+            }
+            Path filePath = Paths.get("web", path.substring(1));
 
-        String header;
-        while ((header = reader.readLine()) != null && !header.isEmpty()) {
-            System.out.println("Header: " + header);
-            // switch cases possibly..
-        }
-        byte[] content = Files.readAllBytes(filePath);
-        String mimeType = Files.probeContentType(filePath);
-
-        writer.println("HTTP/1.1 200 OK");
-        writer.println("Content-Type: " + mimeType);
-        writer.println("Content-Length: " + content.length);
-        writer.println();
-        writer.flush(); /* why use flush?
+            String header;
+            while ((header = reader.readLine()) != null && !header.isEmpty()) {
+                System.out.println("Header: " + header);
+                // switch cases possibly..
+            }
+            byte[] content = Files.readAllBytes(filePath);
+            String mimeType = Files.probeContentType(filePath);
+            writer.println("HTTP/1.1 200 OK");
+            writer.println("Content-Type: " + mimeType);
+            writer.println("Content-Length: " + content.length);
+            writer.println();
+            writer.flush(); /* why use flush?
                          * Currently all the data inside println is sitting inside a buffer on the server
                          * it hasnt been sent yet, so instead of us directly writing to the user,
                          * we first make a buffer and then send all the data in one go.
                          * and that is done throught the .flush()
                          */
 
-        out.write(content);
-        out.flush(); // doesnt do much as of now
+            out.write(content);
+            out.flush(); // doesnt do much as of now
 
-        clientSocket.close();
+            clientSocket.close();
+        } catch (IOException e) {
+            System.out.println("File not found: " + e.getMessage());
+            String errorMessage = "<h1>404 - File Not Found</h1>";
+
+            writer.println("HTTP/1.1 404 Not Found");
+            writer.println("Content-Type: text/html");
+            writer.println("Content-Length: " + errorMessage.getBytes().length);
+            writer.println();
+            writer.println(errorMessage);
+            writer.flush();
+
+            clientSocket.close();
+        }
     }
 
     Boolean isHttps(PushbackInputStream rawInput) {
